@@ -167,3 +167,6 @@ test-pt: build-pt
 clean:
 	@cargo clean
 	@rm -rf target/
+
+gen-corpus-program:
+	@cargo run --package gen-corpus-program -- $(PROGRAM_NAME) $(if $(TIER),--tier $(TIER),)

@@ -1,0 +1,12 @@
+[package]
+name = "gen-corpus-program"
+version = { workspace = true }
+edition = { workspace = true }
+
+[[bin]]
+name = "gen-corpus-program"
+path = "src/main.rs"
+
+[dependencies]
+clap = { workspace = true, features = ["derive"] }
+convert_case = { workspace = true }
