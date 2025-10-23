@@ -4,13 +4,13 @@ TOOLCHAINS_DIR := $(REPO_ROOT)/toolchains
 # Aya BPF linker configuration
 ABL_DIR      ?= $(TOOLCHAINS_DIR)/aya-bpf-linker
 ABL_LINKER   := $(ABL_DIR)/target/release/bpf-linker
-ABL_OUT_DIR  := $(REPO_ROOT)/target/deploy/aya
+ABL_OUT_DIR  := $(REPO_ROOT)/corpus/target/deploy/aya
 ABL_TARGET   := bpfel-unknown-none
 
 # Blueshift SBPF linker configuration
 BS_DIR      ?= $(TOOLCHAINS_DIR)/blueshift-sbpf-linker
 BS_LINKER   := $(BS_DIR)/target/release/sbpf-linker
-BS_OUT_DIR  := $(REPO_ROOT)/target/deploy/bs
+BS_OUT_DIR  := $(REPO_ROOT)/corpus/target/deploy/bs
 BS_TARGET   := bpfel-unknown-none
 
 # Platform-tools configuration
@@ -25,7 +25,7 @@ PT_LLVM_OBJCOPY       := $(PT_DIR_TARGET_DEPLOY)/llvm/bin/llvm-objcopy
 PT_LLVM_OBJDUMP       := $(PT_DIR_TARGET_DEPLOY)/llvm/bin/llvm-objdump
 PT_LLVM_READELF       := $(PT_DIR_TARGET_DEPLOY)/llvm/bin/llvm-readelf
 PT_RUSTC              := $(PT_DIR_TARGET_DEPLOY)/rust/bin/rustc
-PT_OUT_DIR            := $(REPO_ROOT)/target/deploy/pt
+PT_OUT_DIR            := $(REPO_ROOT)/corpus/target/deploy/pt
 PT_RUSTFLAGS          := -C opt-level=z \
                          -C lto=fat \
                          -C embed-bitcode=yes \
@@ -110,12 +110,12 @@ build-aya: check-abl
 	@mkdir -p $(ABL_OUT_DIR)
 	@CARGO_TARGET_BPFEL_UNKNOWN_NONE_LINKER="$(ABL_LINKER)" \
 	cargo +nightly build \
+		--manifest-path corpus/Cargo.toml \
 		--workspace \
 		--release \
 		--target $(ABL_TARGET) \
-		--target-dir $(REPO_ROOT)/target/aya \
 		-Z build-std=core,alloc
-	@for elf in target/aya/$(ABL_TARGET)/release/*.so; do \
+	@for elf in corpus/target/$(ABL_TARGET)/release/*.so; do \
 		[ -f "$$elf" ] || continue; \
 		name=$$(basename "$$elf" | sed 's/^lib//'); \
 		cp "$$elf" "$(ABL_OUT_DIR)/$$name"; \
@@ -125,12 +125,12 @@ build-bs: check-bs
 	@mkdir -p $(BS_OUT_DIR)
 	@CARGO_TARGET_BPFEL_UNKNOWN_NONE_LINKER="$(BS_LINKER)" \
 	cargo +nightly build \
+		--manifest-path corpus/Cargo.toml \
 		--workspace \
 		--release \
 		--target $(BS_TARGET) \
-		--target-dir $(REPO_ROOT)/target/bs \
 		-Z build-std=core,alloc
-	@for elf in target/bs/$(BS_TARGET)/release/*.so; do \
+	@for elf in corpus/target/$(BS_TARGET)/release/*.so; do \
 		[ -f "$$elf" ] || continue; \
 		name=$$(basename "$$elf" | sed 's/^lib//'); \
 		cp "$$elf" "$(BS_OUT_DIR)/$$name"; \
@@ -141,32 +141,31 @@ build-pt: check-pt
 	@AR="$(PT_LLVM_AR)" \
 	CARGO="$(PT_CARGO)" \
 	CC="$(PT_CLANG)" \
-	CARGO_TARGET_DIR="$(REPO_ROOT)/target/pt" \
 	LD="$(PT_LLD)" \
 	PATH="$(PT_DIR_TARGET_DEPLOY)/llvm/bin:$(PT_DIR_TARGET_DEPLOY)/rust/bin:$$PATH" \
 	RUSTC="$(PT_RUSTC)" \
 	RUSTFLAGS="$(PT_RUSTFLAGS)" \
 	$(PT_CARGO) build \
+		--manifest-path corpus/Cargo.toml \
 		--workspace \
 		--release \
-		--target $(PT_TARGET) \
-		--target-dir $(REPO_ROOT)/target/pt
-	@for elf in target/pt/$(PT_TARGET)/release/*.so; do \
+		--target $(PT_TARGET)
+	@for elf in corpus/target/$(PT_TARGET)/release/*.so; do \
 		[ -f "$$elf" ] && cp "$$elf" $(PT_OUT_DIR)/; \
 	done
 
 test-aya: build-aya
-	@SBF_OUT_DIR=$(ABL_OUT_DIR) cargo test --workspace --exclude pinocchio -- --nocapture
+	@SBF_OUT_DIR=$(ABL_OUT_DIR) cargo test --manifest-path corpus/Cargo.toml --workspace -- --nocapture
 
 test-bs: build-bs
-	@SBF_OUT_DIR=$(BS_OUT_DIR) cargo test --workspace --exclude pinocchio -- --nocapture
+	@SBF_OUT_DIR=$(BS_OUT_DIR) cargo test --manifest-path corpus/Cargo.toml --workspace -- --nocapture
 
 test-pt: build-pt
-	@SBF_OUT_DIR=$(PT_OUT_DIR) cargo test --workspace --exclude pinocchio -- --nocapture
+	@SBF_OUT_DIR=$(PT_OUT_DIR) cargo test --manifest-path corpus/Cargo.toml --workspace -- --nocapture
 
 clean:
-	@cargo clean
-	@rm -rf target/
+	@cargo clean --manifest-path crates/Cargo.toml
+	@cargo clean --manifest-path corpus/Cargo.toml
 
 gen-corpus-program:
-	@cargo run --package gen-corpus-program -- $(PROGRAM_NAME) $(if $(TIER),--tier $(TIER),)
+	@cargo run --manifest-path crates/Cargo.toml --package gen-corpus-program -- $(PROGRAM_NAME) $(if $(TIER),--tier $(TIER),)

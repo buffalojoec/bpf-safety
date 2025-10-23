@@ -1,0 +1,17 @@
+[workspace]
+members = [
+    "gen-corpus-program",
+    "pinocchio-boilerplate",
+]
+resolver = "2"
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+
+[workspace.dependencies]
+clap = "4"
+convert_case = "0.6"
+proc-macro2 = "1"
+quote = "1"
+syn = "2"
