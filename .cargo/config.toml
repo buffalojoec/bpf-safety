@@ -1,0 +1,11 @@
+[target.bpfel-unknown-none]
+rustflags = [
+    "-C", "link-arg=--llvm-args=-bpf-stack-size=4096",
+    "-C", "panic=abort",
+    "-C", "relocation-model=static",
+]
+
+[target.sbpfv2-solana-solana]
+rustflags = [
+    "-C", "panic=abort",
+]

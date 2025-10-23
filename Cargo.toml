@@ -1,0 +1,28 @@
+[workspace]
+members = [
+    "crates/*",
+    "corpus/tier_0/*",
+]
+exclude = [
+    "pinocchio",
+    "toolchains/*",
+]
+resolver = "2"
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+
+[workspace.dependencies]
+mollusk-svm = "0.7"
+pinocchio = { path = "pinocchio" }
+pinocchio-boilerplate = { path = "crates/pinocchio-boilerplate" }
+solana-account-info = "3.0"
+solana-program-entrypoint = "3.0"
+solana-program-error = "3.0"
+solana-pubkey = "3.0"
+
+[profile.release.build-override]
+opt-level = 3
+incremental = false
+codegen-units = 1

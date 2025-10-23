@@ -1,0 +1,9 @@
+aya-bpf-linker: 8f68ff9c7d2f115718cbabd8982028b25aadfe1d
+blueshift-sbpf-linker: 5bb538cc61e1e9d0a75be47c7a3374a5d08a300a
+platform-tools:
+  solana-rust: 565a65a1458fe4e6dc8439cc7ac224ca81f89262
+  solana-cargo: 12fe57a9d229b236a595ca14f8946da5833e1fd2
+  solana-llvm: 0c30adaa95a6c007f6210d41735371f25c4c91ed
+  solana-newlib: f0f8003daa3f71a1a3e2f067f8d5bb46e2756514
+  solana-compiler-builtins: 70588e8fc636c3456c4b1317a1f04a93d14a910f
+upstream-pinocchio-escrow: 5ad9700d57c637357e180055c446531528886e91
